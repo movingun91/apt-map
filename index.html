@@ -32,6 +32,7 @@
   .budget b { min-width: 86px; }
   main { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 4px 16px 32px; }
   @media (min-width: 900px) { main { grid-template-columns: 3fr 2fr; align-items: start; } #listCard { grid-column: 1 / -1; } }
+  main > * { min-width: 0; }
   .card { background: var(--card); border-radius: 14px; padding: 14px; }
   #map { width: 100%; height: 56vh; min-height: 320px; border-radius: 14px; background: var(--line); }
   #mapNote { color: var(--sub); font-size: 13px; margin: 6px 2px 0; }
@@ -139,7 +140,7 @@ function summary(c) {
   var v = validDeals(c, state.size);
   if (!v.length) return null;
   var year = today().slice(0, 4);
-  return { latest: v[0], count: v.length, thisYear: v.filter(function (r) { return r[0].slice(0, 4) === year; }).length, quiet: daysBetween(v[0][0], today()) };
+  return { latest: v[0], sameDay: v.filter(function (r) { return r[0] === v[0][0]; }).length, count: v.length, thisYear: v.filter(function (r) { return r[0].slice(0, 4) === year; }).length, quiet: daysBetween(v[0][0], today()) };
 }
 function visible(c) {
   var s = summary(c);
@@ -216,7 +217,7 @@ function renderDetail() {
     + '<button class="starBtn' + (on ? ' on' : '') + '" id="starBtn" aria-label="별표">' + (on ? '★' : '☆') + '</button></div>';
   if (!s) { box.innerHTML = h + '<p class="note">' + sizeName + ' 거래가 ' + data.from.slice(0, 4) + '년 ' + Number(data.from.slice(4)) + '월 이후로 없습니다. 위에서 다른 면적을 골라 보세요.</p>'; bindStar(c); return; }
   h += '<div class="nums">'
-    + '<div class="num"><div class="k">가장 최근 실거래</div><div class="v">' + eok(s.latest[3]) + '</div><div class="s">' + ymd(s.latest[0]) + ' · ' + s.latest[2] + '층</div></div>'
+    + '<div class="num"><div class="k">가장 최근 실거래</div><div class="v">' + eok(s.latest[3]) + '</div><div class="s">' + ymd(s.latest[0]) + ' · ' + s.latest[2] + '층' + (s.sameDay > 1 ? ' (같은 날 ' + s.sameDay + '건)' : '') + '</div></div>'
     + '<div class="num"><div class="k">거래 없는 기간</div><div class="v">' + s.quiet + '일</div><div class="s">올해 ' + s.thisYear + '건</div></div>'
     + '<div class="num"><div class="k">가장 싼 호가</div><div class="v">' + (a && a.length ? eok(a[0].lo) : '—') + '</div><div class="s">' + (a ? (a.length ? esc(a[0].dong + ' ' + a[0].floor) + ' · 매물 ' + a.length + '집' : '매물 없음') : '호가 안 읽은 단지') + '</div></div>'
     + '</div>';
@@ -329,7 +330,7 @@ function locate() {
     while (active < 6 && i < todo.length) (function (c) {
       active++;
       var tryRoad = function () {
-        geocoder.addressSearch('서울 성동구 ' + c.road, function (res, st) {
+        geocoder.addressSearch('서울 ' + c.road, function (res, st) {
           if (st === kakao.maps.services.Status.OK && res[0]) geo[c.id] = [Number(res[0].y), Number(res[0].x)]; else failed++;
           active--; done(); next();
         });
