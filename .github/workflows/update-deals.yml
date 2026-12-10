@@ -1,0 +1,28 @@
+# 매일 아침 국토부 실거래 자료를 새로 받아 data/deals.json 을 바꿔 올린다.
+# 인증키는 이 저장소의 Settings > Secrets and variables > Actions 에 DATA_GO_KR_KEY 라는 이름으로 저장해 둔 값을 쓴다.
+name: 실거래 자동 갱신
+
+on:
+  schedule:
+    - cron: '30 21 * * *' # 한국 시간 매일 06:30 (깃허브 시계는 9시간 느린 세계 표준시)
+  workflow_dispatch: # 깃허브 화면에서 손으로 돌릴 수 있게 한다
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 실거래 받기
+        run: node tools/fetch-deals.js
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 바뀐 자료 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/deals.json
+          git commit -m "실거래 자동 갱신"
+          git push

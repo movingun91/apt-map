@@ -11,6 +11,8 @@ const GU = { code: '11200', name: '성동구' };
 const START = '202401'; // 이 달부터 지금까지 받는다
 
 function readKey() {
+  // 깃허브가 자동으로 돌릴 때는 key.txt 가 없으므로, 깃허브에 따로 저장해 둔 값을 받는다.
+  if (process.env.DATA_GO_KR_KEY) return process.env.DATA_GO_KR_KEY.trim();
   const file = path.join(ROOT, 'key.txt');
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : '';
 }
