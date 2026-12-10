@@ -2,118 +2,165 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>성동구 시세 지도</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
-    --bg: #f5f5f7; --card: #fff; --text: #1d1d1f; --sub: #6e6e73; --line: #d2d2d7;
-    --accent: #0071e3; --star: #f5a300; --green: #1a7f37; --yellow: #9a6700; --red: #cf222e;
-    --green-bg: #dafbe1; --yellow-bg: #fff8c5; --red-bg: #ffebe9;
+    --bg: #f2f4f6; --card: #fff; --text: #191f28; --sub: #6b7684; --line: #e5e8eb;
+    --accent: #3182f6; --accent-bg: #e8f3ff; --star: #ffb800; --ask: #e8590c;
+    --green: #03845a; --green-bg: #e3f7ef; --yellow: #a15c00; --yellow-bg: #fff4d6; --red: #e42939; --red-bg: #ffeeee;
+    --shadow: 0 6px 24px rgba(0, 0, 0, .14);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --sub: #98989d; --line: #38383a;
-      --accent: #2997ff; --star: #ffd60a; --green: #3fb950; --yellow: #d29922; --red: #ff7b72;
-      --green-bg: #12261e; --yellow-bg: #2b2111; --red-bg: #2d1416;
+      --bg: #101013; --card: #1c1c21; --text: #f2f4f6; --sub: #9ea4ad; --line: #2e2e35;
+      --accent: #4c9aff; --accent-bg: #16263d; --star: #ffd24d; --ask: #ff922b;
+      --green: #3ecf8e; --green-bg: #11291f; --yellow: #f2b93b; --yellow-bg: #2c2410; --red: #ff6b76; --red-bg: #2e1618;
+      --shadow: 0 6px 24px rgba(0, 0, 0, .5);
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--text); background: var(--bg); font-size: 15px; line-height: 1.5; }
-  header { padding: 14px 16px 6px; }
-  h1 { font-size: 20px; margin: 0; }
-  #stamp { color: var(--sub); font-size: 13px; margin: 2px 0 0; }
-  .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 16px; }
-  .pills { display: flex; gap: 6px; }
-  .pills button, .toggle { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
-  .pills button.on, .toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .budget { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; font-size: 14px; }
-  .budget input { flex: 1; min-width: 100px; }
-  .budget b { min-width: 86px; }
-  main { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 4px 16px 32px; }
-  @media (min-width: 900px) { main { grid-template-columns: 3fr 2fr; align-items: start; } #listCard { grid-column: 1 / -1; } }
-  main > * { min-width: 0; }
-  .card { background: var(--card); border-radius: 14px; padding: 14px; }
-  #map { width: 100%; height: 56vh; min-height: 320px; border-radius: 14px; background: var(--line); }
-  #mapNote { color: var(--sub); font-size: 13px; margin: 6px 2px 0; }
-  /* 지도 위 단지 표시. 지도 그림은 늘 밝은색이라 글자색을 고정한다. */
-  .pin { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #fff; color: #1d1d1f; border: 1.5px solid #0071e3; white-space: nowrap; cursor: pointer; }
-  .pin.star { background: #f5a300; border-color: #b87900; color: #1d1d1f; }
-  .pin.sel { background: #0071e3; color: #fff; border-color: #004a99; }
-  .far .pin { font-size: 0; padding: 0; width: 11px; height: 11px; background: #0071e3; border: 1.5px solid #fff; }
-  .far .pin.star { font-size: 11px; width: auto; height: auto; padding: 1px 6px; background: #f5a300; border-color: #b87900; }
-  .far .pin.sel { font-size: 11px; width: auto; height: auto; padding: 1px 6px; background: #0071e3; border-color: #004a99; }
-  h2 { font-size: 17px; margin: 0; }
-  h3 { font-size: 14px; margin: 16px 0 6px; color: var(--sub); font-weight: 600; }
-  .head { display: flex; align-items: flex-start; gap: 8px; }
-  .head .grow { flex: 1; }
-  .meta { color: var(--sub); font-size: 13px; }
-  .starBtn { font-size: 24px; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--line); padding: 2px 4px; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--text); background: var(--bg); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  #map { position: fixed; inset: 0; background: var(--line); }
+
+  /* ── 지도 위 버튼 줄 ── */
+  .top { position: fixed; top: 0; left: 0; right: 0; z-index: 20; pointer-events: none; padding-top: env(safe-area-inset-top); }
+  .top > * { pointer-events: auto; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 12px 6px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; font-size: 14px; font-weight: 600; padding: 9px 15px; border-radius: 999px; border: 0; background: var(--card); box-shadow: 0 2px 10px rgba(0, 0, 0, .16); white-space: nowrap; }
+  .chip.on { background: var(--text); color: var(--card); }
+  .chip.gap { margin-left: 6px; }
+  .pop { margin: 4px 12px 0; max-width: 340px; background: var(--card); border-radius: 18px; padding: 14px 16px 12px; box-shadow: var(--shadow); }
+  .pop b { font-size: 18px; }
+  .pop input { width: 100%; margin: 10px 0 2px; accent-color: var(--accent); }
+  .pop p { margin: 0; font-size: 13px; color: var(--sub); }
+  #mapNote { margin: 4px 12px 0; display: inline-block; font-size: 13px; background: var(--card); border-radius: 12px; padding: 7px 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, .16); }
+  #mapNote:empty { display: none; }
+
+  /* ── 지도 위 단지 표시. 지도 그림은 늘 밝은색이라 색을 고정한다. ── */
+  .pinwrap { padding-bottom: 7px; cursor: pointer; }
+  .pin { position: relative; display: flex; flex-direction: column; align-items: center; background: #fff; color: #191f28; border-radius: 11px; padding: 4px 9px 5px; box-shadow: 0 2px 8px rgba(0, 0, 0, .28); font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .pin::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+  .pin .nm { display: none; font-size: 11px; font-weight: 600; color: #6b7684; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+  .pin .ak { font-size: 11px; font-weight: 600; color: #e8590c; }
+  .near .pin .nm, .pin.star .nm, .pin.sel .nm { display: block; }
+  .pin.star { background: #3182f6; color: #fff; }
+  .pin.star .nm { color: #d6e8ff; }
+  .pin.star .ak { color: #ffe08a; }
+  .pin.sel { background: #191f28; color: #fff; transform: scale(1.08); transform-origin: bottom center; }
+  .pin.sel .nm { color: #c9ced6; }
+  .pin.sel .ak { color: #ffb37a; }
+  .far .pinwrap { padding: 0; }
+  .far .pin:not(.star):not(.sel) { width: 12px; height: 12px; padding: 0; border-radius: 50%; background: #3182f6; border: 2px solid #fff; font-size: 0; }
+  .far .pin:not(.star):not(.sel)::after, .far .pin:not(.star):not(.sel) span { display: none; }
+
+  /* ── 아래에서 올라오는 판 (PC에서는 왼쪽 판) ── */
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; height: 50vh; display: flex; flex-direction: column; background: var(--card); border-radius: 22px 22px 0 0; box-shadow: var(--shadow); transition: height .28s cubic-bezier(.2, .8, .2, 1); }
+  #grip { flex: none; height: 26px; touch-action: none; cursor: grab; display: flex; justify-content: center; align-items: center; }
+  #grip::before { content: ""; width: 40px; height: 5px; border-radius: 3px; background: var(--line); }
+  #panel { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 2px 20px calc(24px + env(safe-area-inset-bottom)); }
+  @media (min-width: 900px) {
+    #sheet { left: 16px; top: 16px; bottom: 16px; right: auto; width: 400px; height: auto !important; border-radius: 22px; }
+    #grip { display: none; }
+    #panel { padding-top: 22px; }
+    .top { left: 420px; }
+  }
+
+  h1 { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -.02em; }
+  h2 { font-size: 22px; font-weight: 800; margin: 12px 0 0; letter-spacing: -.02em; }
+  h3 { font-size: 16px; font-weight: 700; margin: 28px 0 4px; }
+  .meta { color: var(--sub); font-size: 14px; margin: 2px 0 0; }
+  .note { color: var(--sub); font-size: 13px; margin: 8px 0 0; }
+  a { color: var(--accent); }
+
+  /* 목록 */
+  .row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 13px 0; }
+  .row:last-of-type { border-bottom: 0; }
+  .row .rs { flex: none; width: 18px; color: var(--star); font-size: 16px; }
+  .row .rm { flex: 1; min-width: 0; }
+  .row .rm b { display: block; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row small { display: block; font-size: 13px; color: var(--sub); }
+  .row em { display: block; font-style: normal; font-size: 13px; font-weight: 600; color: var(--ask); }
+  .row .rp { flex: none; text-align: right; }
+  .row .rp b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+
+  /* 단지 화면 */
+  .dh { display: flex; align-items: center; gap: 8px; }
+  .dh .grow { flex: 1; }
+  .btn { font-size: 14px; font-weight: 600; padding: 8px 13px; border-radius: 999px; border: 0; background: var(--bg); text-decoration: none; color: var(--text); }
+  .starBtn { font-size: 20px; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--bg); color: var(--sub); }
   .starBtn.on { color: var(--star); }
-  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .num { background: var(--bg); border-radius: 10px; padding: 8px 10px; }
-  .num .k { font-size: 12px; color: var(--sub); }
-  .num .v { font-size: 19px; font-weight: 700; }
-  .num .s { font-size: 12px; color: var(--sub); }
-  .table-wrap { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { color: var(--sub); font-weight: 600; font-size: 13px; }
-  td.r, th.r { text-align: right; }
-  tr.cancel td { color: var(--sub); text-decoration: line-through; }
-  tr.pick { cursor: pointer; }
-  tr.pick.sel td { background: var(--bg); font-weight: 600; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+  .hero { margin-top: 18px; }
+  .hero .k { font-size: 14px; color: var(--sub); font-weight: 600; }
+  .hero .big { font-size: 38px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  .hero .s { font-size: 14px; color: var(--sub); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .tile { background: var(--bg); border-radius: 16px; padding: 13px 14px; }
+  .tile .k { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .tile .v { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .tile .v.ask { color: var(--ask); }
+  .tile .s { font-size: 13px; color: var(--sub); }
+  .item { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .item .im { flex: 1; min-width: 0; }
+  .item b { display: block; font-size: 16px; font-weight: 700; }
+  .item small { display: block; font-size: 13px; color: var(--sub); }
+  .item .ip { flex: none; text-align: right; }
+  .item.cancel b, .item.cancel .im small { color: var(--sub); text-decoration: line-through; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
   .badge.g { color: var(--green); background: var(--green-bg); }
   .badge.y { color: var(--yellow); background: var(--yellow-bg); }
   .badge.r { color: var(--red); background: var(--red-bg); }
-  .note { color: var(--sub); font-size: 13px; margin: 6px 0 0; }
-  .more { font: inherit; font-size: 14px; margin-top: 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--accent); cursor: pointer; }
-  a { color: var(--accent); }
+  .more { width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 0; background: var(--bg); font-size: 15px; font-weight: 600; }
+  .foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--sub); }
+
+  svg { display: block; margin-top: 6px; }
   svg text { fill: var(--sub); font-size: 11px; }
-  .dot { fill: var(--accent); }
-  .dot.direct { fill: none; stroke: var(--accent); stroke-width: 1.5; }
-  .ask { stroke: var(--star); stroke-width: 3; stroke-linecap: round; }
+  .dot { fill: var(--accent); opacity: .45; }
+  .dot.direct { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: .7; }
+  .trend { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .askline { stroke: var(--ask); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg text.asktext { fill: var(--ask); font-weight: 700; font-size: 12px; }
   .grid { stroke: var(--line); stroke-width: 1; }
 </style>
 </head>
 <body>
-<header>
-  <h1>성동구 시세 지도</h1>
-  <p id="stamp">자료를 불러오는 중입니다.</p>
-</header>
+<div id="map"></div>
 
-<div class="bar">
-  <div class="pills" id="sizePills">
-    <button data-size="59" class="on">전용 59㎡</button>
-    <button data-size="84">전용 84㎡</button>
-    <button data-size="all">전체</button>
+<div class="top">
+  <div class="chips">
+    <button class="chip on" data-size="59">59㎡</button>
+    <button class="chip" data-size="84">84㎡</button>
+    <button class="chip" data-size="all">전체</button>
+    <button class="chip gap" id="starOnly">★ 별표만</button>
+    <button class="chip" id="budgetChip">예산</button>
   </div>
-  <button class="toggle" id="starOnly">★ 별표만</button>
-  <label class="budget">최근 실거래 <b id="budgetText">제한 없음</b>
-    <input type="range" id="budget" min="0" max="1" step="0.5" value="1">
-  </label>
+  <div class="pop" id="budgetPop" hidden>
+    <b id="budgetText">제한 없음</b>
+    <input type="range" id="budget" min="0" max="1" step="0.5" value="1" aria-label="예산">
+    <p>최근 실거래가 이 금액 이하인 단지만 남깁니다.</p>
+  </div>
+  <div id="mapNote"></div>
 </div>
 
-<main>
-  <section>
-    <div id="map"></div>
-    <p id="mapNote"></p>
-  </section>
-  <section class="card" id="detail"><p class="note">지도나 아래 목록에서 단지를 누르면 실거래와 호가가 여기에 나옵니다.</p></section>
-  <section class="card" id="listCard">
-    <h2 id="listTitle">단지 목록</h2>
-    <div class="table-wrap"><table id="list"></table></div>
-  </section>
-</main>
+<section id="sheet">
+  <div id="grip" role="button" aria-label="판 높이 바꾸기"></div>
+  <div id="panel"><p class="note">자료를 불러오는 중입니다.</p></div>
+</section>
 
 <script src="config.js"></script>
 <script>
 // ── 공통 ─────────────────────────────────────────────
 var STAR_KEY = 'apt-stars-v1', GEO_KEY = 'apt-geo-v1';
 var DEFAULT_STARS = ['11200-2899', '11200-22']; // 처음 열 때 별표해 둘 단지 (행당두산위브, 행당한진타운)
-var state = { size: '59', starOnly: false, budget: Infinity, selected: null, dealsShown: 15 };
+var state = { size: '59', starOnly: false, budget: Infinity, selected: null, dealsShown: 10 };
 var data = null, listings = null, map = null, pins = {}, geo = {}, stars;
+var panel = document.getElementById('panel'), sheet = document.getElementById('sheet');
+var wide = window.matchMedia('(min-width: 900px)'), sheetAt = 1;
 
 function store(key, value) {
   // 저장이 막힌 브라우저에서도 화면은 동작해야 한다.
@@ -124,15 +171,18 @@ function store(key, value) {
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function eok(man) { return (Math.round(man / 100) / 100).toFixed(2).replace(/0$/, '') + '억'; } // 만원 → 억
+function short(man) { return (Math.round(man / 1000) / 10).toFixed(1); }
 function inSize(area, size) {
   if (size === 'all') return true;
   if (size === '59') return area >= 57 && area < 63;
   return area >= 83 && area < 86;
 }
-function md(date) { return Number(date.slice(5, 7)) + '월 ' + Number(date.slice(8, 10)) + '일'; }
 function ymd(date) { return date.slice(2).replace(/-/g, '.'); }
 function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
 function today() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
+function isStar(id) { return stars.indexOf(id) >= 0; }
+function sizeName() { return state.size === 'all' ? '전체 면적' : '전용 ' + state.size + '㎡'; }
+function since() { return data.from.slice(0, 4) + '년 ' + Number(data.from.slice(4)) + '월'; }
 
 // 고른 면적에서 해제되지 않은 거래 (최신순)
 function validDeals(c, size) { return c.deals.filter(function (r) { return !r[4] && inSize(r[1], size); }); }
@@ -145,7 +195,7 @@ function summary(c) {
 function visible(c) {
   var s = summary(c);
   if (!s) return false;
-  if (state.starOnly && stars.indexOf(c.id) < 0) return false;
+  if (state.starOnly && !isStar(c.id)) return false;
   return s.latest[3] / 10000 <= state.budget;
 }
 
@@ -169,143 +219,168 @@ function reference(c, ask) {
 }
 function badge(c, ask) {
   var ref = reference(c, ask);
-  if (!ref) return '<span class="note">최근 1년 거래 없음</span>';
+  if (!ref) return '최근 1년 거래 없음';
   var pct = (ask.lo - ref[3]) / ref[3] * 100;
   var cls = pct <= 1 ? 'g' : pct <= 5 ? 'y' : 'r';
-  return '<span class="badge ' + cls + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span> <span class="meta">' + ref[2] + '층 ' + eok(ref[3]) + ' (' + ymd(ref[0]) + ')</span>';
+  return '<span class="badge ' + cls + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span> ' + ref[2] + '층 ' + eok(ref[3]) + ' 대비';
 }
 
 // ── 그래프 ───────────────────────────────────────────
 function chart(c, askRows) {
   var v = validDeals(c, state.size);
   if (!v.length) return '';
-  var W = 640, H = 240, L = 44, R = 70, T = 10, B = 24;
+  // 글자가 작아지지 않게, 판의 실제 너비에 맞춰 그린다.
+  var W = Math.max(280, panel.clientWidth - 40), H = 210, L = 34, R = 10, T = 18, B = 22;
   var x0 = new Date(data.from.slice(0, 4) + '-' + data.from.slice(4) + '-01').getTime(), x1 = new Date(today()).getTime();
-  var prices = v.map(function (r) { return r[3]; }).concat((askRows || []).map(function (a) { return a.lo; }));
+  var cheapest = askRows && askRows.length ? askRows[0].lo : null;
+  var prices = v.map(function (r) { return r[3]; }).concat(cheapest ? [cheapest] : []);
   var lo = Math.min.apply(null, prices), hi = Math.max.apply(null, prices);
-  var pad = Math.max((hi - lo) * 0.1, 2000); lo -= pad; hi += pad;
-  var X = function (t) { return L + (t - x0) / (x1 - x0) * (W - L - R); };
+  // 눈금이 0.5억·1억처럼 떨어지는 숫자가 되게 범위를 맞춘다.
+  var step = [2500, 5000, 10000, 20000, 50000, 100000].filter(function (s) { return (hi - lo) / s <= 4; })[0] || 200000;
+  lo = Math.floor((lo - step * 0.2) / step) * step; hi = Math.ceil((hi + step * 0.2) / step) * step;
+  var X = function (t) { return L + (Math.min(t, x1) - x0) / (x1 - x0) * (W - L - R); };
   var Y = function (p) { return T + (hi - p) / (hi - lo) * (H - T - B); };
-  var out = '<div class="table-wrap"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;min-width:420px" role="img" aria-label="실거래와 호가 그래프">';
-  for (var i = 0; i <= 3; i++) {
-    var p = lo + (hi - lo) * i / 3;
-    out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p) + '" y2="' + Y(p) + '"/><text x="' + (L - 6) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + (p / 10000).toFixed(1) + '</text>';
+  var out = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="실거래와 호가 그래프">';
+  for (var p = lo; p <= hi; p += step) {
+    out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p) + '" y2="' + Y(p) + '"/><text x="' + (L - 6) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + (p / 10000) + '</text>';
   }
   for (var y = Number(data.from.slice(0, 4)); y <= Number(today().slice(0, 4)); y++) {
     var t = new Date(y + '-01-01').getTime();
-    if (t >= x0) out += '<line class="grid" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + T + '" y2="' + (H - B) + '"/><text x="' + (X(t) + 4) + '" y="' + (H - 8) + '">' + y + '년</text>';
+    if (t >= x0) out += '<text x="' + X(t) + '" y="' + (H - 6) + '">' + y + '</text>';
   }
   v.forEach(function (r) {
-    out += '<circle class="dot' + (r[5] === '직거래' ? ' direct' : '') + '" r="4" cx="' + X(new Date(r[0]).getTime()) + '" cy="' + Y(r[3]) + '"><title>' + r[0] + ' ' + r[2] + '층 ' + eok(r[3]) + (r[5] === '직거래' ? ' 직거래' : '') + '</title></circle>';
+    out += '<circle class="dot' + (r[5] === '직거래' ? ' direct' : '') + '" r="3.5" cx="' + X(new Date(r[0]).getTime()).toFixed(1) + '" cy="' + Y(r[3]).toFixed(1) + '"><title>' + r[0] + ' ' + r[2] + '층 ' + eok(r[3]) + (r[5] === '직거래' ? ' 직거래' : '') + '</title></circle>';
   });
-  if (askRows && askRows.length) {
-    askRows.forEach(function (a) { out += '<line class="ask" x1="' + (W - R + 10) + '" x2="' + (W - R + 34) + '" y1="' + Y(a.lo) + '" y2="' + Y(a.lo) + '"><title>' + esc(a.dong + ' ' + a.floor) + ' 호가 ' + eok(a.lo) + '</title></line>'; });
-    out += '<text x="' + (W - R + 8) + '" y="' + (H - 8) + '">지금 호가</text>';
-  }
-  return out + '</svg></div><p class="note">세로는 억 원. 파란 점은 실거래(빈 점은 직거래), 오른쪽 노란 줄은 지금 나온 호가입니다.</p>';
+  // 달마다 거래를 값 순서로 세웠을 때 가운데 값을 선으로 잇는다.
+  var by = {};
+  v.forEach(function (r) { (by[r[0].slice(0, 7)] = by[r[0].slice(0, 7)] || []).push(r[3]); });
+  var pts = Object.keys(by).sort().map(function (m) {
+    var a = by[m].sort(function (p, q) { return p - q; }), n = a.length, mid = n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+    return X(new Date(m + '-15').getTime()).toFixed(1) + ',' + Y(mid).toFixed(1);
+  });
+  if (pts.length > 1) out += '<polyline class="trend" points="' + pts.join(' ') + '"/>';
+  if (cheapest) out += '<line class="askline" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(cheapest) + '" y2="' + Y(cheapest) + '"/><text class="asktext" x="' + (L + 4) + '" y="' + (Y(cheapest) - 5) + '">가장 싼 호가 ' + eok(cheapest) + '</text>';
+  return out + '</svg><p class="note">세로는 억 원. 점은 실거래 한 건(빈 점은 직거래), 파란 선은 그 달 거래의 가운데 값' + (cheapest ? ', 주황 점선은 지금 가장 싼 호가' : '') + '입니다.</p>';
 }
 
-// ── 단지 자세히 ───────────────────────────────────────
-function renderDetail() {
-  var box = document.getElementById('detail');
-  var c = state.selected && data.complexes.filter(function (x) { return x.id === state.selected; })[0];
-  if (!c) { box.innerHTML = '<p class="note">지도나 아래 목록에서 단지를 누르면 실거래와 호가가 여기에 나옵니다.</p>'; return; }
-  var s = summary(c), a = asks(c), on = stars.indexOf(c.id) >= 0, g = geo[c.id];
-  var sizeName = state.size === 'all' ? '전체 면적' : '전용 ' + state.size + '㎡';
-  var h = '<div class="head"><div class="grow"><h2>' + esc(c.name) + '</h2><div class="meta">' + esc(c.dong) + ' · ' + (c.year ? c.year + '년 준공 · ' : '') + sizeName
-    + (g ? ' · <a href="https://map.kakao.com/link/map/' + encodeURIComponent(c.name.replace(/,/g, ' ')) + ',' + g[0] + ',' + g[1] + '" target="_blank" rel="noopener">카카오맵에서 보기</a>' : '') + '</div></div>'
-    + '<button class="starBtn' + (on ? ' on' : '') + '" id="starBtn" aria-label="별표">' + (on ? '★' : '☆') + '</button></div>';
-  if (!s) { box.innerHTML = h + '<p class="note">' + sizeName + ' 거래가 ' + data.from.slice(0, 4) + '년 ' + Number(data.from.slice(4)) + '월 이후로 없습니다. 위에서 다른 면적을 골라 보세요.</p>'; bindStar(c); return; }
-  h += '<div class="nums">'
-    + '<div class="num"><div class="k">가장 최근 실거래</div><div class="v">' + eok(s.latest[3]) + '</div><div class="s">' + ymd(s.latest[0]) + ' · ' + s.latest[2] + '층' + (s.sameDay > 1 ? ' (같은 날 ' + s.sameDay + '건)' : '') + '</div></div>'
-    + '<div class="num"><div class="k">거래 없는 기간</div><div class="v">' + s.quiet + '일</div><div class="s">올해 ' + s.thisYear + '건</div></div>'
-    + '<div class="num"><div class="k">가장 싼 호가</div><div class="v">' + (a && a.length ? eok(a[0].lo) : '—') + '</div><div class="s">' + (a ? (a.length ? esc(a[0].dong + ' ' + a[0].floor) + ' · 매물 ' + a.length + '집' : '매물 없음') : '호가 안 읽은 단지') + '</div></div>'
-    + '</div>';
-  h += '<h3>실거래와 호가 그래프</h3>' + chart(c, a);
-  if (a && a.length) {
-    h += '<h3>지금 나온 매물 (' + ymd(listings.read) + ' 읽음)</h3><div class="table-wrap"><table><tr><th>동·층</th><th class="r">호가</th><th>가까운 층 실거래와 차이</th><th class="r">중개사</th></tr>';
-    a.forEach(function (x) {
-      h += '<tr><td>' + esc(x.dong + ' ' + x.floor) + '</td><td class="r">' + (x.lo === x.hi ? eok(x.lo) : eok(x.lo) + '~' + eok(x.hi)) + '</td><td>' + badge(c, x) + '</td><td class="r">' + x.n + '곳</td></tr>';
-    });
-    h += '</table></div><p class="note">차이 = 호가와, 최근 1년 실거래 중 층이 가장 가까운 거래의 차이입니다. 초록 1% 이하, 노랑 5% 이하, 빨강 5% 초과. 거래 1건과 견준 값이라 그 거래가 특이하면 틀립니다.</p>';
-  } else if (!a) {
-    h += '<p class="note">이 단지는 호가를 아직 읽지 않았습니다. 호가는 자동으로 받지 못해서, 요청하실 때 읽어 넣습니다.</p>';
-  }
-  var all = c.deals.filter(function (r) { return inSize(r[1], state.size); });
-  h += '<h3>실거래 (' + all.length + '건, ' + data.from.slice(0, 4) + '년 ' + Number(data.from.slice(4)) + '월부터)</h3><div class="table-wrap"><table><tr><th>계약일</th><th class="r">금액</th><th class="r">층</th><th>동</th><th class="r">전용</th><th>비고</th></tr>';
-  all.slice(0, state.dealsShown).forEach(function (r) {
-    h += '<tr' + (r[4] ? ' class="cancel"' : '') + '><td>' + ymd(r[0]) + '</td><td class="r">' + eok(r[3]) + '</td><td class="r">' + r[2] + '</td><td>' + esc(r[6] || '—') + '</td><td class="r">' + r[1] + '</td><td>' + (r[4] ? '해제' : r[5] === '직거래' ? '직거래' : '') + '</td></tr>';
-  });
-  h += '</table></div>';
-  if (all.length > state.dealsShown) h += '<button class="more" id="moreBtn">더 보기 (' + (all.length - state.dealsShown) + '건 남음)</button>';
-  h += '<p class="note">동 칸의 —는 신고 자료에 동이 아직 없는 거래입니다.</p>';
-  box.innerHTML = h;
-  bindStar(c);
-  var more = document.getElementById('moreBtn');
-  if (more) more.onclick = function () { state.dealsShown += 30; renderDetail(); };
+// ── 목록 ─────────────────────────────────────────────
+function stamp() {
+  return '<p class="foot">실거래: 국토교통부 신고 자료, ' + data.fetched + '에 받음<br>호가: 아실, ' + listings.read + '에 읽음 (읽어 둔 단지만 나옴)</p>';
 }
-function bindStar(c) {
+function renderList() {
+  var rows = data.complexes.filter(visible).map(function (c) { return { c: c, s: summary(c) }; })
+    .sort(function (a, b) { return isStar(b.c.id) - isStar(a.c.id) || a.s.latest[3] - b.s.latest[3]; });
+  var h = '<h1>성동구 시세 지도</h1><p class="meta">' + sizeName() + ' · ' + rows.length + '곳 · 별표한 단지 먼저, 그다음 최근 실거래가 낮은 순</p>';
+  if (!rows.length) h += '<p class="note">조건에 맞는 단지가 없습니다. 위에서 면적이나 예산을 바꿔 보세요.</p>';
+  rows.forEach(function (x) {
+    var a = asks(x.c);
+    h += '<button class="row" data-id="' + esc(x.c.id) + '"><span class="rs">' + (isStar(x.c.id) ? '★' : '') + '</span>'
+      + '<span class="rm"><b>' + esc(x.c.name) + '</b><small>' + esc(x.c.dong) + (x.c.year ? ' · ' + x.c.year + '년' : '') + ' · 올해 ' + x.s.thisYear + '건</small>'
+      + (a && a.length ? '<em>호가 ' + eok(a[0].lo) + '부터 · 매물 ' + a.length + '집</em>' : '') + '</span>'
+      + '<span class="rp"><b>' + eok(x.s.latest[3]) + '</b><small>' + ymd(x.s.latest[0]) + ' · ' + x.s.latest[2] + '층</small></span></button>';
+  });
+  panel.innerHTML = h + stamp();
+  [].forEach.call(panel.querySelectorAll('.row'), function (el) { el.onclick = function () { select(el.getAttribute('data-id')); }; });
+}
+
+// ── 단지 화면 ─────────────────────────────────────────
+function renderDetail(c) {
+  var s = summary(c), a = asks(c), on = isStar(c.id), g = geo[c.id];
+  var h = '<div class="dh"><button class="btn" id="back">‹ 목록</button><span class="grow"></span>'
+    + (g ? '<a class="btn" href="https://map.kakao.com/link/map/' + encodeURIComponent(c.name.replace(/,/g, ' ')) + ',' + g[0] + ',' + g[1] + '" target="_blank" rel="noopener">카카오맵</a>' : '')
+    + '<button class="starBtn' + (on ? ' on' : '') + '" id="starBtn" aria-label="별표">' + (on ? '★' : '☆') + '</button></div>'
+    + '<h2>' + esc(c.name) + '</h2><p class="meta">' + esc(c.dong) + (c.year ? ' · ' + c.year + '년 준공' : '') + ' · ' + sizeName() + '</p>';
+  if (!s) {
+    h += '<p class="note">' + sizeName() + ' 거래가 ' + since() + ' 이후로 없습니다. 위에서 다른 면적을 골라 보세요.</p>';
+  } else {
+    h += '<div class="hero"><div class="k">가장 최근 실거래</div><div class="big">' + eok(s.latest[3]) + '</div><div class="s">' + ymd(s.latest[0]) + ' · ' + s.latest[2] + '층' + (s.sameDay > 1 ? ' · 같은 날 ' + s.sameDay + '건' : '') + ' · ' + s.quiet + '일 전</div></div>'
+      + '<div class="tiles"><div class="tile"><div class="k">가장 싼 호가</div><div class="v' + (a && a.length ? ' ask' : '') + '">' + (a && a.length ? eok(a[0].lo) : '—') + '</div><div class="s">' + (a ? (a.length ? esc(a[0].dong + ' ' + a[0].floor) + ' · 매물 ' + a.length + '집' : '매물 없음') : '호가 안 읽은 단지') + '</div></div>'
+      + '<div class="tile"><div class="k">올해 거래</div><div class="v">' + s.thisYear + '건</div><div class="s">' + since() + '부터 ' + s.count + '건</div></div></div>'
+      + '<h3>실거래 흐름</h3>' + chart(c, a);
+    if (a && a.length) {
+      h += '<h3>지금 나온 매물 ' + a.length + '집</h3>';
+      a.forEach(function (x) {
+        h += '<div class="item"><div class="im"><b>' + esc(x.dong + ' ' + x.floor) + '</b><small>중개사 ' + x.n + '곳 · ' + ymd(x.date) + ' 등록</small></div>'
+          + '<div class="ip"><b>' + (x.lo === x.hi ? eok(x.lo) : eok(x.lo) + '~' + eok(x.hi)) + '</b><small>' + badge(c, x) + '</small></div></div>';
+      });
+      h += '<p class="note">' + ymd(listings.read) + '에 읽은 값입니다. 오른쪽 아래 숫자는 호가와, 최근 1년 실거래 중 층이 가장 가까운 거래의 차이입니다. 초록 1% 이하, 노랑 5% 이하, 빨강 5% 초과. 거래 1건과 견준 값이라 그 거래가 특이하면 틀립니다.</p>';
+    } else if (!a) {
+      h += '<p class="note">이 단지는 호가를 아직 읽지 않았습니다. 호가는 자동으로 받지 못해서, 요청하실 때 읽어 넣습니다.</p>';
+    }
+    var all = c.deals.filter(function (r) { return inSize(r[1], state.size); });
+    h += '<h3>실거래 ' + all.length + '건</h3>';
+    all.slice(0, state.dealsShown).forEach(function (r) {
+      h += '<div class="item' + (r[4] ? ' cancel' : '') + '"><div class="im"><b>' + ymd(r[0]) + '</b><small>' + r[2] + '층' + (r[6] ? ' · ' + esc(r[6]) + '동' : '') + ' · ' + r[1] + '㎡' + (r[5] === '직거래' ? ' · 직거래' : '') + '</small></div>'
+        + '<div class="ip"><b>' + eok(r[3]) + '</b>' + (r[4] ? '<small>해제</small>' : '') + '</div></div>';
+    });
+    if (all.length > state.dealsShown) h += '<button class="more" id="moreBtn">더 보기 (' + (all.length - state.dealsShown) + '건 남음)</button>';
+    h += '<p class="note">' + since() + '부터의 거래입니다. 동이 없는 줄은 신고 자료에 동이 아직 없는 거래입니다.</p>';
+  }
+  panel.innerHTML = h + stamp();
+  document.getElementById('back').onclick = function () { state.selected = null; render(); panel.scrollTop = 0; };
   document.getElementById('starBtn').onclick = function () {
     var i = stars.indexOf(c.id);
     if (i >= 0) stars.splice(i, 1); else stars.push(c.id);
     store(STAR_KEY, stars);
     render();
   };
+  var more = document.getElementById('moreBtn');
+  if (more) more.onclick = function () { state.dealsShown += 30; renderDetail(c); };
 }
-
-// ── 목록 ─────────────────────────────────────────────
-function renderList() {
-  var rows = data.complexes.filter(visible).map(function (c) { return { c: c, s: summary(c) }; })
-    .sort(function (a, b) { return (stars.indexOf(b.c.id) >= 0) - (stars.indexOf(a.c.id) >= 0) || a.s.latest[3] - b.s.latest[3]; });
-  document.getElementById('listTitle').textContent = '단지 목록 (' + rows.length + '곳)';
-  var h = '<tr><th></th><th>단지</th><th>동네</th><th class="r">최근 실거래</th><th>계약일·층</th><th class="r">올해 거래</th><th class="r">준공</th></tr>';
-  rows.forEach(function (x) {
-    h += '<tr class="pick' + (x.c.id === state.selected ? ' sel' : '') + '" data-id="' + esc(x.c.id) + '"><td>' + (stars.indexOf(x.c.id) >= 0 ? '★' : '') + '</td><td>' + esc(x.c.name) + '</td><td>' + esc(x.c.dong) + '</td><td class="r">' + eok(x.s.latest[3]) + '</td><td>' + ymd(x.s.latest[0]) + ' · ' + x.s.latest[2] + '층</td><td class="r">' + x.s.thisYear + '건</td><td class="r">' + (x.c.year || '') + '</td></tr>';
-  });
-  var table = document.getElementById('list');
-  table.innerHTML = h;
-  [].forEach.call(table.querySelectorAll('tr.pick'), function (tr) { tr.onclick = function () { select(tr.getAttribute('data-id'), true); }; });
+function renderPanel() {
+  var c = state.selected && data.complexes.filter(function (x) { return x.id === state.selected; })[0];
+  if (c) renderDetail(c); else renderList();
 }
 
 // ── 지도 ─────────────────────────────────────────────
 function renderPins() {
   if (!map) return;
   data.complexes.forEach(function (c) {
-    var g = geo[c.id], p = pins[c.id], show = g && visible(c);
+    var g = geo[c.id], p = pins[c.id], show = g && (visible(c) || c.id === state.selected) && summary(c);
     if (!show) { if (p) p.overlay.setMap(null); return; }
     if (!p) {
       var el = document.createElement('div');
-      el.onclick = function () { select(c.id, false); };
-      p = pins[c.id] = { el: el, overlay: new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(g[0], g[1]), content: el, yAnchor: 0.5, clickable: true }) };
+      el.className = 'pinwrap';
+      el.onclick = function () { select(c.id); };
+      p = pins[c.id] = { el: el, overlay: new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(g[0], g[1]), content: el, yAnchor: 1, clickable: true }) };
     }
-    var isStar = stars.indexOf(c.id) >= 0, isSel = c.id === state.selected;
-    p.el.className = 'pin' + (isStar ? ' star' : '') + (isSel ? ' sel' : '');
-    p.el.textContent = (isStar ? '★ ' : '') + (Math.round(summary(c).latest[3] / 1000) / 10).toFixed(1);
-    p.overlay.setZIndex(isSel ? 3 : isStar ? 2 : 1);
+    var star = isStar(c.id), sel = c.id === state.selected, a = asks(c);
+    p.el.innerHTML = '<div class="pin' + (star ? ' star' : '') + (sel ? ' sel' : '') + '"><span class="nm">' + (star ? '★ ' : '') + esc(c.name) + '</span><span>' + short(summary(c).latest[3]) + '억</span>'
+      + (a && a.length ? '<span class="ak">호가 ' + short(a[0].lo) + '</span>' : '') + '</div>';
+    p.overlay.setZIndex(sel ? 3 : star ? 2 : 1);
     p.overlay.setMap(map);
   });
 }
-function select(id, move) {
-  state.selected = id; state.dealsShown = 15;
-  render();
-  if (move && map && geo[id]) map.panTo(new kakao.maps.LatLng(geo[id][0], geo[id][1]));
-  if (move) document.getElementById('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+// 판이 지도를 가리는 만큼 비켜서, 단지가 보이는 부분의 가운데에 오게 한다.
+function panToPin(id) {
+  if (!map || !geo[id]) return;
+  var proj = map.getProjection(), pt = proj.containerPointFromCoords(new kakao.maps.LatLng(geo[id][0], geo[id][1]));
+  var to = wide.matches ? new kakao.maps.Point(pt.x - 208, pt.y) : new kakao.maps.Point(pt.x, pt.y + snaps()[sheetAt] / 2 - 40);
+  map.panTo(proj.coordsFromContainerPoint(to));
 }
-function render() { renderPins(); renderDetail(); renderList(); }
+function select(id) {
+  state.selected = id; state.dealsShown = 10;
+  if (!wide.matches && sheetAt === 0) setSheet(1);
+  render();
+  panel.scrollTop = 0;
+  panToPin(id);
+}
+function render() { renderPins(); renderPanel(); }
 
 function startMap() {
   var note = document.getElementById('mapNote');
-  if (!window.KAKAO_KEY) { note.textContent = '카카오 키가 없어 지도를 띄우지 못했습니다. 아래 목록은 그대로 쓸 수 있습니다.'; return; }
+  if (!window.KAKAO_KEY) { note.textContent = '카카오 키가 없어 지도를 띄우지 못했습니다. 목록은 그대로 쓸 수 있습니다.'; return; }
   var tag = document.createElement('script');
   tag.src = 'https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey=' + encodeURIComponent(window.KAKAO_KEY);
-  tag.onerror = function () { note.textContent = '카카오 지도를 불러오지 못했습니다. 아래 목록은 그대로 쓸 수 있습니다.'; };
+  tag.onerror = function () { note.textContent = '카카오 지도를 불러오지 못했습니다. 목록은 그대로 쓸 수 있습니다.'; };
   tag.onload = function () {
     kakao.maps.load(function () {
       var box = document.getElementById('map');
       map = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(37.5580, 127.0297), level: 5 });
-      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
-      var far = function () { box.classList.toggle('far', map.getLevel() >= 6); };
-      kakao.maps.event.addListener(map, 'zoom_changed', far); far();
+      if (wide.matches) map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+      // 멀리 보면 점으로, 가까이 보면 단지 이름까지 보여 준다.
+      var zoom = function () { box.classList.toggle('far', map.getLevel() >= 6); box.classList.toggle('near', map.getLevel() <= 3); };
+      kakao.maps.event.addListener(map, 'zoom_changed', zoom); zoom();
       locate();
     });
   };
@@ -322,7 +397,7 @@ function locate() {
     if (left % 20 === 0 || left === 0) renderPins();
     if (left === 0) {
       store(GEO_KEY, geo);
-      note.textContent = '숫자는 고른 면적의 가장 최근 실거래(억)입니다. 지도를 멀리 보면 점으로 바뀝니다.' + (failed ? ' 위치를 못 찾은 단지 ' + failed + '곳은 목록에만 나옵니다.' : '');
+      note.textContent = failed ? '위치를 못 찾은 단지 ' + failed + '곳은 목록에만 나옵니다.' : '';
       focusStars();
     }
   }
@@ -343,15 +418,45 @@ function locate() {
   }
   if (!left) { left = 1; done(); } else { note.textContent = '단지 위치를 찾는 중입니다 (' + left + '곳).'; next(); }
 }
-// 처음에는 별표한 단지가 한 화면에 들어오게 지도를 맞춘다.
+// 처음에는 별표한 단지가 판에 가리지 않고 한 화면에 들어오게 지도를 맞춘다.
 function focusStars() {
   var pts = stars.filter(function (id) { return geo[id]; });
   if (!pts.length) return;
   var b = new kakao.maps.LatLngBounds();
   pts.forEach(function (id) { b.extend(new kakao.maps.LatLng(geo[id][0], geo[id][1])); });
-  if (pts.length === 1) map.setCenter(b.getSouthWest()); else map.setBounds(b, 80, 80, 80, 80);
+  if (wide.matches) map.setBounds(b, 120, 80, 80, 500); else map.setBounds(b, 110, 60, snaps()[sheetAt] + 40, 60);
   if (map.getLevel() < 4) map.setLevel(4);
 }
+
+// ── 아래 판 높이 (폰) ─────────────────────────────────
+function snaps() { var h = window.innerHeight; return [118, Math.round(h * 0.5), Math.round(h * 0.9)]; }
+function setSheet(i) { sheetAt = i; sheet.style.transition = ''; sheet.style.height = wide.matches ? '' : snaps()[i] + 'px'; }
+(function () {
+  var grip = document.getElementById('grip'), y0 = null, h0, moved;
+  grip.addEventListener('pointerdown', function (e) { y0 = e.clientY; h0 = sheet.offsetHeight; moved = false; grip.setPointerCapture(e.pointerId); sheet.style.transition = 'none'; });
+  grip.addEventListener('pointermove', function (e) {
+    if (y0 === null) return;
+    if (Math.abs(y0 - e.clientY) > 4) moved = true;
+    sheet.style.height = Math.max(80, Math.min(window.innerHeight * 0.92, h0 + y0 - e.clientY)) + 'px';
+  });
+  function end() {
+    if (y0 === null) return;
+    y0 = null;
+    // 끌었으면 가장 가까운 높이로, 그냥 눌렀으면 다음 높이로 바꾼다.
+    var hs = snaps(), h = sheet.offsetHeight, best = 0;
+    if (moved) hs.forEach(function (v, i) { if (Math.abs(v - h) < Math.abs(hs[best] - h)) best = i; }); else best = (sheetAt + 1) % 3;
+    setSheet(best);
+  }
+  grip.addEventListener('pointerup', end);
+  grip.addEventListener('pointercancel', end);
+})();
+var lastWidth = window.innerWidth;
+window.addEventListener('resize', function () {
+  if (window.innerWidth === lastWidth) return; // 폰에서 주소창이 접힐 때는 다시 그리지 않는다
+  lastWidth = window.innerWidth;
+  setSheet(sheetAt);
+  if (data) renderPanel();
+});
 
 // ── 조작 ─────────────────────────────────────────────
 function setupBudget() {
@@ -360,33 +465,38 @@ function setupBudget() {
   var el = document.getElementById('budget');
   el.min = Math.floor(Math.min.apply(null, vals)); el.max = Math.ceil(Math.max.apply(null, vals)); el.value = el.max;
   state.budget = Infinity;
-  document.getElementById('budgetText').textContent = '제한 없음';
+  showBudget();
+}
+function showBudget() {
+  var none = state.budget === Infinity, chip = document.getElementById('budgetChip');
+  document.getElementById('budgetText').textContent = none ? '제한 없음' : state.budget + '억 이하';
+  chip.textContent = none ? '예산' : state.budget + '억 이하';
+  chip.classList.toggle('on', !none);
 }
 document.getElementById('budget').oninput = function () {
-  var atMax = Number(this.value) >= Number(this.max);
-  state.budget = atMax ? Infinity : Number(this.value);
-  document.getElementById('budgetText').textContent = atMax ? '제한 없음' : this.value + '억 이하';
-  renderPins(); renderList();
+  state.budget = Number(this.value) >= Number(this.max) ? Infinity : Number(this.value);
+  showBudget(); render();
 };
-[].forEach.call(document.querySelectorAll('#sizePills button'), function (b) {
+document.getElementById('budgetChip').onclick = function () { var p = document.getElementById('budgetPop'); p.hidden = !p.hidden; };
+[].forEach.call(document.querySelectorAll('.chip[data-size]'), function (b) {
   b.onclick = function () {
-    [].forEach.call(document.querySelectorAll('#sizePills button'), function (x) { x.classList.toggle('on', x === b); });
-    state.size = b.getAttribute('data-size'); state.dealsShown = 15;
+    [].forEach.call(document.querySelectorAll('.chip[data-size]'), function (x) { x.classList.toggle('on', x === b); });
+    state.size = b.getAttribute('data-size'); state.dealsShown = 10;
     setupBudget(); render();
   };
 });
-document.getElementById('starOnly').onclick = function () { state.starOnly = !state.starOnly; this.classList.toggle('on', state.starOnly); renderPins(); renderList(); };
+document.getElementById('starOnly').onclick = function () { state.starOnly = !state.starOnly; this.classList.toggle('on', state.starOnly); render(); };
 
 // ── 시작 ─────────────────────────────────────────────
+setSheet(1);
 Promise.all([fetch('data/deals.json').then(function (r) { return r.json(); }), fetch('data/listings.json').then(function (r) { return r.json(); })])
   .then(function (res) {
     data = res[0]; listings = res[1];
     stars = store(STAR_KEY) || DEFAULT_STARS.slice();
     geo = store(GEO_KEY) || {};
-    document.getElementById('stamp').textContent = '실거래: 국토교통부 신고 자료, ' + data.fetched + '에 받음 · 호가: 아실, ' + listings.read + '에 읽음 (읽어 둔 단지만 나옴)';
     setupBudget(); render(); startMap();
   })
-  .catch(function () { document.getElementById('stamp').textContent = '자료를 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.'; });
+  .catch(function () { panel.innerHTML = '<p class="note">자료를 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.</p>'; });
 </script>
 </body>
 </html>
