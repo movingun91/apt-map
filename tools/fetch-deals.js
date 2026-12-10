@@ -1,6 +1,6 @@
 // 국토부 아파트 매매 실거래 자료를 구 단위로 받아 data/deals.json 으로 저장한다.
 // 실행: node tools/fetch-deals.js
-// 인증키는 저장소 맨 위의 .env 파일(DATA_GO_KR_KEY=...)에서 읽는다. .env 는 깃허브에 올리지 않는다.
+// 인증키는 저장소 맨 위의 key.txt 파일(키 한 줄만 적힌 파일)에서 읽는다. key.txt 는 깃허브에 올리지 않는다.
 
 const fs = require('fs');
 const path = require('path');
@@ -11,10 +11,8 @@ const GU = { code: '11200', name: '성동구' };
 const START = '202401'; // 이 달부터 지금까지 받는다
 
 function readKey() {
-  const file = path.join(ROOT, '.env');
-  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
-  const m = text.match(/^DATA_GO_KR_KEY=(.+)$/m);
-  return m ? m[1].trim() : '';
+  const file = path.join(ROOT, 'key.txt');
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : '';
 }
 
 function monthsFrom(start) {
@@ -61,7 +59,7 @@ async function fetchMonth(key, ym) {
 async function main() {
   const key = readKey();
   if (!key) {
-    console.error('.env 파일의 DATA_GO_KR_KEY= 뒤에 인증키가 없습니다.');
+    console.error('key.txt 파일에 인증키가 없습니다.');
     process.exit(1);
   }
   const yms = monthsFrom(START);
