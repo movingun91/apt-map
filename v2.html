@@ -135,7 +135,7 @@
   <div class="chips">
     <button class="chip on" data-size="59">59㎡</button>
     <button class="chip" data-size="84">84㎡</button>
-    <button class="chip" data-size="all">전체 면적</button>
+    <button class="chip" data-size="all">전체</button>
     <button class="chip gap" id="starOnly">★ 별표만</button>
     <button class="chip" id="budgetChip">예산</button>
   </div>
@@ -235,13 +235,14 @@ function chart(c, askRows) {
   var cheapest = askRows && askRows.length ? askRows[0].lo : null;
   var prices = v.map(function (r) { return r[3]; }).concat(cheapest ? [cheapest] : []);
   var lo = Math.min.apply(null, prices), hi = Math.max.apply(null, prices);
-  var pad = Math.max((hi - lo) * 0.12, 2000); lo -= pad; hi += pad;
+  // 눈금이 0.5억·1억처럼 떨어지는 숫자가 되게 범위를 맞춘다.
+  var step = [2500, 5000, 10000, 20000, 50000, 100000].filter(function (s) { return (hi - lo) / s <= 4; })[0] || 200000;
+  lo = Math.floor((lo - step * 0.2) / step) * step; hi = Math.ceil((hi + step * 0.2) / step) * step;
   var X = function (t) { return L + (Math.min(t, x1) - x0) / (x1 - x0) * (W - L - R); };
   var Y = function (p) { return T + (hi - p) / (hi - lo) * (H - T - B); };
   var out = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="실거래와 호가 그래프">';
-  for (var i = 0; i <= 3; i++) {
-    var p = lo + (hi - lo) * i / 3;
-    out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p) + '" y2="' + Y(p) + '"/><text x="' + (L - 6) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + (p / 10000).toFixed(1) + '</text>';
+  for (var p = lo; p <= hi; p += step) {
+    out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p) + '" y2="' + Y(p) + '"/><text x="' + (L - 6) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + (p / 10000) + '</text>';
   }
   for (var y = Number(data.from.slice(0, 4)); y <= Number(today().slice(0, 4)); y++) {
     var t = new Date(y + '-01-01').getTime();
