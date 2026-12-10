@@ -355,7 +355,7 @@ function renderPins() {
 function panToPin(id) {
   if (!map || !geo[id]) return;
   var proj = map.getProjection(), pt = proj.containerPointFromCoords(new kakao.maps.LatLng(geo[id][0], geo[id][1]));
-  var to = wide.matches ? new kakao.maps.Point(pt.x - 208, pt.y) : new kakao.maps.Point(pt.x, pt.y + sheet.offsetHeight / 2 - 40);
+  var to = wide.matches ? new kakao.maps.Point(pt.x - 208, pt.y) : new kakao.maps.Point(pt.x, pt.y + snaps()[sheetAt] / 2 - 40);
   map.panTo(proj.coordsFromContainerPoint(to));
 }
 function select(id) {
@@ -424,7 +424,7 @@ function focusStars() {
   if (!pts.length) return;
   var b = new kakao.maps.LatLngBounds();
   pts.forEach(function (id) { b.extend(new kakao.maps.LatLng(geo[id][0], geo[id][1])); });
-  if (wide.matches) map.setBounds(b, 120, 80, 80, 500); else map.setBounds(b, 110, 60, sheet.offsetHeight + 40, 60);
+  if (wide.matches) map.setBounds(b, 120, 80, 80, 500); else map.setBounds(b, 110, 60, snaps()[sheetAt] + 40, 60);
   if (map.getLevel() < 4) map.setLevel(4);
 }
 
