@@ -4,71 +4,388 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>지도 시험</title>
+<title>성동구 시세 지도</title>
 <style>
-  body { margin: 0; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #1d1d1f; background: #f5f5f7; }
-  h1 { font-size: 20px; margin: 0 0 12px; }
-  #status { font-size: 15px; line-height: 1.6; background: #fff; border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; }
-  #map { width: 100%; height: 60vh; border-radius: 12px; background: #e5e5ea; }
-  @media (prefers-color-scheme: dark) {
-    body { color: #f5f5f7; background: #000; }
-    #status { background: #1c1c1e; }
-    #map { background: #2c2c2e; }
+  :root {
+    --bg: #f5f5f7; --card: #fff; --text: #1d1d1f; --sub: #6e6e73; --line: #d2d2d7;
+    --accent: #0071e3; --star: #f5a300; --green: #1a7f37; --yellow: #9a6700; --red: #cf222e;
+    --green-bg: #dafbe1; --yellow-bg: #fff8c5; --red-bg: #ffebe9;
   }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --sub: #98989d; --line: #38383a;
+      --accent: #2997ff; --star: #ffd60a; --green: #3fb950; --yellow: #d29922; --red: #ff7b72;
+      --green-bg: #12261e; --yellow-bg: #2b2111; --red-bg: #2d1416;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--text); background: var(--bg); font-size: 15px; line-height: 1.5; }
+  header { padding: 14px 16px 6px; }
+  h1 { font-size: 20px; margin: 0; }
+  #stamp { color: var(--sub); font-size: 13px; margin: 2px 0 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 8px 16px; }
+  .pills { display: flex; gap: 6px; }
+  .pills button, .toggle { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  .pills button.on, .toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .budget { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; font-size: 14px; }
+  .budget input { flex: 1; min-width: 100px; }
+  .budget b { min-width: 86px; }
+  main { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 4px 16px 32px; }
+  @media (min-width: 900px) { main { grid-template-columns: 3fr 2fr; align-items: start; } #listCard { grid-column: 1 / -1; } }
+  .card { background: var(--card); border-radius: 14px; padding: 14px; }
+  #map { width: 100%; height: 56vh; min-height: 320px; border-radius: 14px; background: var(--line); }
+  #mapNote { color: var(--sub); font-size: 13px; margin: 6px 2px 0; }
+  /* 지도 위 단지 표시. 지도 그림은 늘 밝은색이라 글자색을 고정한다. */
+  .pin { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #fff; color: #1d1d1f; border: 1.5px solid #0071e3; white-space: nowrap; cursor: pointer; }
+  .pin.star { background: #f5a300; border-color: #b87900; color: #1d1d1f; }
+  .pin.sel { background: #0071e3; color: #fff; border-color: #004a99; }
+  .far .pin { font-size: 0; padding: 0; width: 11px; height: 11px; background: #0071e3; border: 1.5px solid #fff; }
+  .far .pin.star { font-size: 11px; width: auto; height: auto; padding: 1px 6px; background: #f5a300; border-color: #b87900; }
+  .far .pin.sel { font-size: 11px; width: auto; height: auto; padding: 1px 6px; background: #0071e3; border-color: #004a99; }
+  h2 { font-size: 17px; margin: 0; }
+  h3 { font-size: 14px; margin: 16px 0 6px; color: var(--sub); font-weight: 600; }
+  .head { display: flex; align-items: flex-start; gap: 8px; }
+  .head .grow { flex: 1; }
+  .meta { color: var(--sub); font-size: 13px; }
+  .starBtn { font-size: 24px; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--line); padding: 2px 4px; }
+  .starBtn.on { color: var(--star); }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .num { background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+  .num .k { font-size: 12px; color: var(--sub); }
+  .num .v { font-size: 19px; font-weight: 700; }
+  .num .s { font-size: 12px; color: var(--sub); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--sub); font-weight: 600; font-size: 13px; }
+  td.r, th.r { text-align: right; }
+  tr.cancel td { color: var(--sub); text-decoration: line-through; }
+  tr.pick { cursor: pointer; }
+  tr.pick.sel td { background: var(--bg); font-weight: 600; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+  .badge.g { color: var(--green); background: var(--green-bg); }
+  .badge.y { color: var(--yellow); background: var(--yellow-bg); }
+  .badge.r { color: var(--red); background: var(--red-bg); }
+  .note { color: var(--sub); font-size: 13px; margin: 6px 0 0; }
+  .more { font: inherit; font-size: 14px; margin-top: 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--accent); cursor: pointer; }
+  a { color: var(--accent); }
+  svg text { fill: var(--sub); font-size: 11px; }
+  .dot { fill: var(--accent); }
+  .dot.direct { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .ask { stroke: var(--star); stroke-width: 3; stroke-linecap: round; }
+  .grid { stroke: var(--line); stroke-width: 1; }
 </style>
 </head>
 <body>
-<h1>지도 시험</h1>
-<p id="status">확인 중입니다.</p>
-<div id="map"></div>
+<header>
+  <h1>성동구 시세 지도</h1>
+  <p id="stamp">자료를 불러오는 중입니다.</p>
+</header>
+
+<div class="bar">
+  <div class="pills" id="sizePills">
+    <button data-size="59" class="on">전용 59㎡</button>
+    <button data-size="84">전용 84㎡</button>
+    <button data-size="all">전체</button>
+  </div>
+  <button class="toggle" id="starOnly">★ 별표만</button>
+  <label class="budget">최근 실거래 <b id="budgetText">제한 없음</b>
+    <input type="range" id="budget" min="0" max="1" step="0.5" value="1">
+  </label>
+</div>
+
+<main>
+  <section>
+    <div id="map"></div>
+    <p id="mapNote"></p>
+  </section>
+  <section class="card" id="detail"><p class="note">지도나 아래 목록에서 단지를 누르면 실거래와 호가가 여기에 나옵니다.</p></section>
+  <section class="card" id="listCard">
+    <h2 id="listTitle">단지 목록</h2>
+    <div class="table-wrap"><table id="list"></table></div>
+  </section>
+</main>
 
 <script src="config.js"></script>
 <script>
-  var statusBox = document.getElementById('status');
-  var lines = [];
-  function say(text) { lines.push(text); statusBox.innerHTML = lines.join('<br>'); }
+// ── 공통 ─────────────────────────────────────────────
+var STAR_KEY = 'apt-stars-v1', GEO_KEY = 'apt-geo-v1';
+var DEFAULT_STARS = ['11200-2899', '11200-22']; // 처음 열 때 별표해 둘 단지 (행당두산위브, 행당한진타운)
+var state = { size: '59', starOnly: false, budget: Infinity, selected: null, dealsShown: 15 };
+var data = null, listings = null, map = null, pins = {}, geo = {}, stars;
 
-  // 시험으로 찾아볼 단지 이름. 좌표를 직접 적지 않고 카카오 장소 검색 결과를 쓴다.
-  var NAMES = ['행당두산위브', '행당한진타운'];
+function store(key, value) {
+  // 저장이 막힌 브라우저에서도 화면은 동작해야 한다.
+  try {
+    if (value === undefined) { var t = localStorage.getItem(key); return t ? JSON.parse(t) : null; }
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) { return null; }
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function eok(man) { return (Math.round(man / 100) / 100).toFixed(2).replace(/0$/, '') + '억'; } // 만원 → 억
+function inSize(area, size) {
+  if (size === 'all') return true;
+  if (size === '59') return area >= 57 && area < 63;
+  return area >= 83 && area < 86;
+}
+function md(date) { return Number(date.slice(5, 7)) + '월 ' + Number(date.slice(8, 10)) + '일'; }
+function ymd(date) { return date.slice(2).replace(/-/g, '.'); }
+function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
+function today() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
 
-  if (!window.KAKAO_KEY) {
-    lines = [];
-    say('1. 페이지 올리기: 됨 (이 글이 보이면 된 것입니다)');
-    say('2. 카카오 지도: 키를 아직 넣지 않았습니다');
-  } else {
-    lines = [];
-    say('1. 페이지 올리기: 됨');
-    var tag = document.createElement('script');
-    tag.src = 'https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey=' + encodeURIComponent(window.KAKAO_KEY);
-    tag.onerror = function () { say('2. 카카오 지도: 불러오지 못함 (키 또는 등록한 주소 확인 필요)'); };
-    tag.onload = function () {
-      kakao.maps.load(function () {
-        var map = new kakao.maps.Map(document.getElementById('map'), {
-          center: new kakao.maps.LatLng(37.5665, 126.9780), // 서울시청. 검색 결과가 오기 전의 임시 중심
-          level: 5
-        });
-        say('2. 카카오 지도: 됨');
-        var places = new kakao.maps.services.Places();
-        var bounds = new kakao.maps.LatLngBounds();
-        var done = 0;
-        NAMES.forEach(function (name) {
-          places.keywordSearch(name, function (result, status) {
-            done += 1;
-            if (status === kakao.maps.services.Status.OK) {
-              var pos = new kakao.maps.LatLng(result[0].y, result[0].x);
-              new kakao.maps.Marker({ map: map, position: pos, title: name });
-              bounds.extend(pos);
-              say('3. 단지 찾기: ' + name + ' 됨');
-            } else {
-              say('3. 단지 찾기: ' + name + ' 못 찾음');
-            }
-            if (done === NAMES.length && !bounds.isEmpty()) { map.setBounds(bounds); }
-          });
-        });
-      });
-    };
-    document.head.appendChild(tag);
+// 고른 면적에서 해제되지 않은 거래 (최신순)
+function validDeals(c, size) { return c.deals.filter(function (r) { return !r[4] && inSize(r[1], size); }); }
+function summary(c) {
+  var v = validDeals(c, state.size);
+  if (!v.length) return null;
+  var year = today().slice(0, 4);
+  return { latest: v[0], count: v.length, thisYear: v.filter(function (r) { return r[0].slice(0, 4) === year; }).length, quiet: daysBetween(v[0][0], today()) };
+}
+function visible(c) {
+  var s = summary(c);
+  if (!s) return false;
+  if (state.starOnly && stars.indexOf(c.id) < 0) return false;
+  return s.latest[3] / 10000 <= state.budget;
+}
+
+// ── 호가 ─────────────────────────────────────────────
+// 호가 한 줄을 고른 면적에 맞춰 꺼낸다. 줄: [공급㎡, 동, 층, 낮은 값, 높은 값, 중개사 수, 등록일]
+function asks(c) {
+  var L = listings.complexes[c.id];
+  if (!L) return null;
+  return L.rows.filter(function (r) { return inSize(L.sizes[r[0]], state.size); })
+    .map(function (r) { return { area: L.sizes[r[0]], dong: r[1], floor: r[2], lo: r[3], hi: r[4], n: r[5], date: r[6] }; })
+    .sort(function (a, b) { return a.lo - b.lo; });
+}
+// 비교할 실거래: 같은 면적의 최근 1년 거래 가운데 층이 가장 가까운 것. 층을 모르면(저층·중층·고층) 가장 최근 거래.
+function reference(c, ask) {
+  var from = new Date(new Date(listings.read) - 365 * 86400000).toISOString().slice(0, 10);
+  var pool = c.deals.filter(function (r) { return !r[4] && Math.abs(r[1] - ask.area) < 0.5 && r[0] >= from; });
+  if (!pool.length) return null;
+  var f = parseInt(ask.floor, 10);
+  if (isNaN(f)) return pool[0];
+  return pool.slice().sort(function (a, b) { return Math.abs(a[2] - f) - Math.abs(b[2] - f) || (a[0] < b[0] ? 1 : -1); })[0];
+}
+function badge(c, ask) {
+  var ref = reference(c, ask);
+  if (!ref) return '<span class="note">최근 1년 거래 없음</span>';
+  var pct = (ask.lo - ref[3]) / ref[3] * 100;
+  var cls = pct <= 1 ? 'g' : pct <= 5 ? 'y' : 'r';
+  return '<span class="badge ' + cls + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%</span> <span class="meta">' + ref[2] + '층 ' + eok(ref[3]) + ' (' + ymd(ref[0]) + ')</span>';
+}
+
+// ── 그래프 ───────────────────────────────────────────
+function chart(c, askRows) {
+  var v = validDeals(c, state.size);
+  if (!v.length) return '';
+  var W = 640, H = 240, L = 44, R = 70, T = 10, B = 24;
+  var x0 = new Date(data.from.slice(0, 4) + '-' + data.from.slice(4) + '-01').getTime(), x1 = new Date(today()).getTime();
+  var prices = v.map(function (r) { return r[3]; }).concat((askRows || []).map(function (a) { return a.lo; }));
+  var lo = Math.min.apply(null, prices), hi = Math.max.apply(null, prices);
+  var pad = Math.max((hi - lo) * 0.1, 2000); lo -= pad; hi += pad;
+  var X = function (t) { return L + (t - x0) / (x1 - x0) * (W - L - R); };
+  var Y = function (p) { return T + (hi - p) / (hi - lo) * (H - T - B); };
+  var out = '<div class="table-wrap"><svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;min-width:420px" role="img" aria-label="실거래와 호가 그래프">';
+  for (var i = 0; i <= 3; i++) {
+    var p = lo + (hi - lo) * i / 3;
+    out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(p) + '" y2="' + Y(p) + '"/><text x="' + (L - 6) + '" y="' + (Y(p) + 4) + '" text-anchor="end">' + (p / 10000).toFixed(1) + '</text>';
   }
+  for (var y = Number(data.from.slice(0, 4)); y <= Number(today().slice(0, 4)); y++) {
+    var t = new Date(y + '-01-01').getTime();
+    if (t >= x0) out += '<line class="grid" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + T + '" y2="' + (H - B) + '"/><text x="' + (X(t) + 4) + '" y="' + (H - 8) + '">' + y + '년</text>';
+  }
+  v.forEach(function (r) {
+    out += '<circle class="dot' + (r[5] === '직거래' ? ' direct' : '') + '" r="4" cx="' + X(new Date(r[0]).getTime()) + '" cy="' + Y(r[3]) + '"><title>' + r[0] + ' ' + r[2] + '층 ' + eok(r[3]) + (r[5] === '직거래' ? ' 직거래' : '') + '</title></circle>';
+  });
+  if (askRows && askRows.length) {
+    askRows.forEach(function (a) { out += '<line class="ask" x1="' + (W - R + 10) + '" x2="' + (W - R + 34) + '" y1="' + Y(a.lo) + '" y2="' + Y(a.lo) + '"><title>' + esc(a.dong + ' ' + a.floor) + ' 호가 ' + eok(a.lo) + '</title></line>'; });
+    out += '<text x="' + (W - R + 8) + '" y="' + (H - 8) + '">지금 호가</text>';
+  }
+  return out + '</svg></div><p class="note">세로는 억 원. 파란 점은 실거래(빈 점은 직거래), 오른쪽 노란 줄은 지금 나온 호가입니다.</p>';
+}
+
+// ── 단지 자세히 ───────────────────────────────────────
+function renderDetail() {
+  var box = document.getElementById('detail');
+  var c = state.selected && data.complexes.filter(function (x) { return x.id === state.selected; })[0];
+  if (!c) { box.innerHTML = '<p class="note">지도나 아래 목록에서 단지를 누르면 실거래와 호가가 여기에 나옵니다.</p>'; return; }
+  var s = summary(c), a = asks(c), on = stars.indexOf(c.id) >= 0, g = geo[c.id];
+  var sizeName = state.size === 'all' ? '전체 면적' : '전용 ' + state.size + '㎡';
+  var h = '<div class="head"><div class="grow"><h2>' + esc(c.name) + '</h2><div class="meta">' + esc(c.dong) + ' · ' + (c.year ? c.year + '년 준공 · ' : '') + sizeName
+    + (g ? ' · <a href="https://map.kakao.com/link/map/' + encodeURIComponent(c.name.replace(/,/g, ' ')) + ',' + g[0] + ',' + g[1] + '" target="_blank" rel="noopener">카카오맵에서 보기</a>' : '') + '</div></div>'
+    + '<button class="starBtn' + (on ? ' on' : '') + '" id="starBtn" aria-label="별표">' + (on ? '★' : '☆') + '</button></div>';
+  if (!s) { box.innerHTML = h + '<p class="note">' + sizeName + ' 거래가 ' + data.from.slice(0, 4) + '년 ' + Number(data.from.slice(4)) + '월 이후로 없습니다. 위에서 다른 면적을 골라 보세요.</p>'; bindStar(c); return; }
+  h += '<div class="nums">'
+    + '<div class="num"><div class="k">가장 최근 실거래</div><div class="v">' + eok(s.latest[3]) + '</div><div class="s">' + ymd(s.latest[0]) + ' · ' + s.latest[2] + '층</div></div>'
+    + '<div class="num"><div class="k">거래 없는 기간</div><div class="v">' + s.quiet + '일</div><div class="s">올해 ' + s.thisYear + '건</div></div>'
+    + '<div class="num"><div class="k">가장 싼 호가</div><div class="v">' + (a && a.length ? eok(a[0].lo) : '—') + '</div><div class="s">' + (a ? (a.length ? esc(a[0].dong + ' ' + a[0].floor) + ' · 매물 ' + a.length + '집' : '매물 없음') : '호가 안 읽은 단지') + '</div></div>'
+    + '</div>';
+  h += '<h3>실거래와 호가 그래프</h3>' + chart(c, a);
+  if (a && a.length) {
+    h += '<h3>지금 나온 매물 (' + ymd(listings.read) + ' 읽음)</h3><div class="table-wrap"><table><tr><th>동·층</th><th class="r">호가</th><th>가까운 층 실거래와 차이</th><th class="r">중개사</th></tr>';
+    a.forEach(function (x) {
+      h += '<tr><td>' + esc(x.dong + ' ' + x.floor) + '</td><td class="r">' + (x.lo === x.hi ? eok(x.lo) : eok(x.lo) + '~' + eok(x.hi)) + '</td><td>' + badge(c, x) + '</td><td class="r">' + x.n + '곳</td></tr>';
+    });
+    h += '</table></div><p class="note">차이 = 호가와, 최근 1년 실거래 중 층이 가장 가까운 거래의 차이입니다. 초록 1% 이하, 노랑 5% 이하, 빨강 5% 초과. 거래 1건과 견준 값이라 그 거래가 특이하면 틀립니다.</p>';
+  } else if (!a) {
+    h += '<p class="note">이 단지는 호가를 아직 읽지 않았습니다. 호가는 자동으로 받지 못해서, 요청하실 때 읽어 넣습니다.</p>';
+  }
+  var all = c.deals.filter(function (r) { return inSize(r[1], state.size); });
+  h += '<h3>실거래 (' + all.length + '건, ' + data.from.slice(0, 4) + '년 ' + Number(data.from.slice(4)) + '월부터)</h3><div class="table-wrap"><table><tr><th>계약일</th><th class="r">금액</th><th class="r">층</th><th>동</th><th class="r">전용</th><th>비고</th></tr>';
+  all.slice(0, state.dealsShown).forEach(function (r) {
+    h += '<tr' + (r[4] ? ' class="cancel"' : '') + '><td>' + ymd(r[0]) + '</td><td class="r">' + eok(r[3]) + '</td><td class="r">' + r[2] + '</td><td>' + esc(r[6] || '—') + '</td><td class="r">' + r[1] + '</td><td>' + (r[4] ? '해제' : r[5] === '직거래' ? '직거래' : '') + '</td></tr>';
+  });
+  h += '</table></div>';
+  if (all.length > state.dealsShown) h += '<button class="more" id="moreBtn">더 보기 (' + (all.length - state.dealsShown) + '건 남음)</button>';
+  h += '<p class="note">동 칸의 —는 신고 자료에 동이 아직 없는 거래입니다.</p>';
+  box.innerHTML = h;
+  bindStar(c);
+  var more = document.getElementById('moreBtn');
+  if (more) more.onclick = function () { state.dealsShown += 30; renderDetail(); };
+}
+function bindStar(c) {
+  document.getElementById('starBtn').onclick = function () {
+    var i = stars.indexOf(c.id);
+    if (i >= 0) stars.splice(i, 1); else stars.push(c.id);
+    store(STAR_KEY, stars);
+    render();
+  };
+}
+
+// ── 목록 ─────────────────────────────────────────────
+function renderList() {
+  var rows = data.complexes.filter(visible).map(function (c) { return { c: c, s: summary(c) }; })
+    .sort(function (a, b) { return (stars.indexOf(b.c.id) >= 0) - (stars.indexOf(a.c.id) >= 0) || a.s.latest[3] - b.s.latest[3]; });
+  document.getElementById('listTitle').textContent = '단지 목록 (' + rows.length + '곳)';
+  var h = '<tr><th></th><th>단지</th><th>동네</th><th class="r">최근 실거래</th><th>계약일·층</th><th class="r">올해 거래</th><th class="r">준공</th></tr>';
+  rows.forEach(function (x) {
+    h += '<tr class="pick' + (x.c.id === state.selected ? ' sel' : '') + '" data-id="' + esc(x.c.id) + '"><td>' + (stars.indexOf(x.c.id) >= 0 ? '★' : '') + '</td><td>' + esc(x.c.name) + '</td><td>' + esc(x.c.dong) + '</td><td class="r">' + eok(x.s.latest[3]) + '</td><td>' + ymd(x.s.latest[0]) + ' · ' + x.s.latest[2] + '층</td><td class="r">' + x.s.thisYear + '건</td><td class="r">' + (x.c.year || '') + '</td></tr>';
+  });
+  var table = document.getElementById('list');
+  table.innerHTML = h;
+  [].forEach.call(table.querySelectorAll('tr.pick'), function (tr) { tr.onclick = function () { select(tr.getAttribute('data-id'), true); }; });
+}
+
+// ── 지도 ─────────────────────────────────────────────
+function renderPins() {
+  if (!map) return;
+  data.complexes.forEach(function (c) {
+    var g = geo[c.id], p = pins[c.id], show = g && visible(c);
+    if (!show) { if (p) p.overlay.setMap(null); return; }
+    if (!p) {
+      var el = document.createElement('div');
+      el.onclick = function () { select(c.id, false); };
+      p = pins[c.id] = { el: el, overlay: new kakao.maps.CustomOverlay({ position: new kakao.maps.LatLng(g[0], g[1]), content: el, yAnchor: 0.5, clickable: true }) };
+    }
+    var isStar = stars.indexOf(c.id) >= 0, isSel = c.id === state.selected;
+    p.el.className = 'pin' + (isStar ? ' star' : '') + (isSel ? ' sel' : '');
+    p.el.textContent = (isStar ? '★ ' : '') + (Math.round(summary(c).latest[3] / 1000) / 10).toFixed(1);
+    p.overlay.setZIndex(isSel ? 3 : isStar ? 2 : 1);
+    p.overlay.setMap(map);
+  });
+}
+function select(id, move) {
+  state.selected = id; state.dealsShown = 15;
+  render();
+  if (move && map && geo[id]) map.panTo(new kakao.maps.LatLng(geo[id][0], geo[id][1]));
+  if (move) document.getElementById('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function render() { renderPins(); renderDetail(); renderList(); }
+
+function startMap() {
+  var note = document.getElementById('mapNote');
+  if (!window.KAKAO_KEY) { note.textContent = '카카오 키가 없어 지도를 띄우지 못했습니다. 아래 목록은 그대로 쓸 수 있습니다.'; return; }
+  var tag = document.createElement('script');
+  tag.src = 'https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey=' + encodeURIComponent(window.KAKAO_KEY);
+  tag.onerror = function () { note.textContent = '카카오 지도를 불러오지 못했습니다. 아래 목록은 그대로 쓸 수 있습니다.'; };
+  tag.onload = function () {
+    kakao.maps.load(function () {
+      var box = document.getElementById('map');
+      map = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(37.5580, 127.0297), level: 5 });
+      map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+      var far = function () { box.classList.toggle('far', map.getLevel() >= 6); };
+      kakao.maps.event.addListener(map, 'zoom_changed', far); far();
+      locate();
+    });
+  };
+  document.head.appendChild(tag);
+}
+// 단지 주소를 좌표로 바꾼다. 한 번 찾은 좌표는 이 기기에 저장해 다음부터는 바로 쓴다.
+function locate() {
+  var note = document.getElementById('mapNote');
+  var geocoder = new kakao.maps.services.Geocoder();
+  var todo = data.complexes.filter(function (c) { return !geo[c.id]; });
+  var left = todo.length, failed = 0, i = 0, active = 0;
+  function done() {
+    left--;
+    if (left % 20 === 0 || left === 0) renderPins();
+    if (left === 0) {
+      store(GEO_KEY, geo);
+      note.textContent = '숫자는 고른 면적의 가장 최근 실거래(억)입니다. 지도를 멀리 보면 점으로 바뀝니다.' + (failed ? ' 위치를 못 찾은 단지 ' + failed + '곳은 목록에만 나옵니다.' : '');
+      focusStars();
+    }
+  }
+  function next() {
+    while (active < 6 && i < todo.length) (function (c) {
+      active++;
+      var tryRoad = function () {
+        geocoder.addressSearch('서울 성동구 ' + c.road, function (res, st) {
+          if (st === kakao.maps.services.Status.OK && res[0]) geo[c.id] = [Number(res[0].y), Number(res[0].x)]; else failed++;
+          active--; done(); next();
+        });
+      };
+      geocoder.addressSearch('서울 성동구 ' + c.dong + ' ' + c.jibun, function (res, st) {
+        if (st === kakao.maps.services.Status.OK && res[0]) { geo[c.id] = [Number(res[0].y), Number(res[0].x)]; active--; done(); next(); }
+        else tryRoad();
+      });
+    })(todo[i++]);
+  }
+  if (!left) { left = 1; done(); } else { note.textContent = '단지 위치를 찾는 중입니다 (' + left + '곳).'; next(); }
+}
+// 처음에는 별표한 단지가 한 화면에 들어오게 지도를 맞춘다.
+function focusStars() {
+  var pts = stars.filter(function (id) { return geo[id]; });
+  if (!pts.length) return;
+  var b = new kakao.maps.LatLngBounds();
+  pts.forEach(function (id) { b.extend(new kakao.maps.LatLng(geo[id][0], geo[id][1])); });
+  if (pts.length === 1) map.setCenter(b.getSouthWest()); else map.setBounds(b, 80, 80, 80, 80);
+  if (map.getLevel() < 4) map.setLevel(4);
+}
+
+// ── 조작 ─────────────────────────────────────────────
+function setupBudget() {
+  // 막대 범위는 고른 면적의 최근 실거래 값에 맞춘다.
+  var vals = data.complexes.map(summary).filter(Boolean).map(function (s) { return s.latest[3] / 10000; });
+  var el = document.getElementById('budget');
+  el.min = Math.floor(Math.min.apply(null, vals)); el.max = Math.ceil(Math.max.apply(null, vals)); el.value = el.max;
+  state.budget = Infinity;
+  document.getElementById('budgetText').textContent = '제한 없음';
+}
+document.getElementById('budget').oninput = function () {
+  var atMax = Number(this.value) >= Number(this.max);
+  state.budget = atMax ? Infinity : Number(this.value);
+  document.getElementById('budgetText').textContent = atMax ? '제한 없음' : this.value + '억 이하';
+  renderPins(); renderList();
+};
+[].forEach.call(document.querySelectorAll('#sizePills button'), function (b) {
+  b.onclick = function () {
+    [].forEach.call(document.querySelectorAll('#sizePills button'), function (x) { x.classList.toggle('on', x === b); });
+    state.size = b.getAttribute('data-size'); state.dealsShown = 15;
+    setupBudget(); render();
+  };
+});
+document.getElementById('starOnly').onclick = function () { state.starOnly = !state.starOnly; this.classList.toggle('on', state.starOnly); renderPins(); renderList(); };
+
+// ── 시작 ─────────────────────────────────────────────
+Promise.all([fetch('data/deals.json').then(function (r) { return r.json(); }), fetch('data/listings.json').then(function (r) { return r.json(); })])
+  .then(function (res) {
+    data = res[0]; listings = res[1];
+    stars = store(STAR_KEY) || DEFAULT_STARS.slice();
+    geo = store(GEO_KEY) || {};
+    document.getElementById('stamp').textContent = '실거래: 국토교통부 신고 자료, ' + data.fetched + '에 받음 · 호가: 아실, ' + listings.read + '에 읽음 (읽어 둔 단지만 나옴)';
+    setupBudget(); render(); startMap();
+  })
+  .catch(function () { document.getElementById('stamp').textContent = '자료를 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.'; });
 </script>
 </body>
 </html>
