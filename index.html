@@ -118,6 +118,20 @@
   .more { width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 0; background: var(--bg); font-size: 15px; font-weight: 600; }
   .foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--sub); }
 
+  /* 서울 주간 흐름. 오른 숫자는 빨강, 내린 숫자는 파랑 */
+  .wk { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: var(--bg); border-radius: 16px; padding: 12px 14px; margin: 14px 0 4px; }
+  .wk .rm { flex: 1; min-width: 0; }
+  .wk .rm b { display: block; font-size: 15px; font-weight: 700; }
+  .wk small { display: block; font-size: 13px; color: var(--sub); }
+  .wk .wv { flex: none; text-align: right; font-size: 13px; color: var(--sub); line-height: 1.5; }
+  .wk .wv b { font-size: 15px; font-weight: 700; }
+  .wk .go { flex: none; color: var(--sub); font-size: 20px; }
+  .up { color: var(--red); }
+  .down { color: var(--accent); }
+  .item.mine { background: var(--accent-bg); margin: 0 -10px; padding: 12px 10px; border-radius: 12px; border-bottom-color: transparent; }
+  .trend.b { stroke: var(--ask); stroke-width: 2; }
+  .grid.zero { stroke: var(--sub); }
+
   svg { display: block; margin-top: 6px; }
   svg text { fill: var(--sub); font-size: 11px; }
   .dot { fill: var(--accent); opacity: .45; }
@@ -157,8 +171,8 @@
 // ── 공통 ─────────────────────────────────────────────
 var STAR_KEY = 'apt-stars-v1', GEO_KEY = 'apt-geo-v1';
 var DEFAULT_STARS = ['11200-2899', '11200-22']; // 처음 열 때 별표해 둘 단지 (행당두산위브, 행당한진타운)
-var state = { size: '59', starOnly: false, budget: Infinity, selected: null, dealsShown: 10 };
-var data = null, listings = null, map = null, pins = {}, geo = {}, stars;
+var state = { size: '59', starOnly: false, budget: Infinity, selected: null, dealsShown: 10, weeklyOpen: false };
+var data = null, listings = null, weekly = null, map = null, pins = {}, geo = {}, stars;
 var panel = document.getElementById('panel'), sheet = document.getElementById('sheet');
 var wide = window.matchMedia('(min-width: 900px)'), sheetAt = 1;
 
@@ -271,6 +285,7 @@ function renderList() {
   var rows = data.complexes.filter(visible).map(function (c) { return { c: c, s: summary(c) }; })
     .sort(function (a, b) { return isStar(b.c.id) - isStar(a.c.id) || a.s.latest[3] - b.s.latest[3]; });
   var h = '<h1>성동구 시세 지도</h1><p class="meta">' + sizeName() + ' · ' + rows.length + '곳 · 별표한 단지 먼저, 그다음 최근 실거래가 낮은 순</p>';
+  h += wkCard();
   if (!rows.length) h += '<p class="note">조건에 맞는 단지가 없습니다. 위에서 면적이나 예산을 바꿔 보세요.</p>';
   rows.forEach(function (x) {
     var a = asks(x.c);
@@ -281,6 +296,78 @@ function renderList() {
   });
   panel.innerHTML = h + stamp();
   [].forEach.call(panel.querySelectorAll('.row'), function (el) { el.onclick = function () { select(el.getAttribute('data-id')); }; });
+  var wk = document.getElementById('wkOpen');
+  if (wk) wk.onclick = function () {
+    state.weeklyOpen = true;
+    if (!wide.matches && sheetAt === 0) setSheet(1);
+    renderPanel(); panel.scrollTop = 0;
+  };
+}
+
+// ── 서울 주간 흐름 (한국부동산원 매매가격지수) ───────────
+// 그 주 지수가 한 주 전보다 몇 % 달라졌는지. 발표 숫자처럼 소수 둘째 자리까지. (-0 은 0 으로)
+function wkChange(r, i) { return Math.round((r.idx[i] / r.idx[i - 1] - 1) * 10000) / 100 || 0; }
+// end 주부터 거슬러 올라가며 같은 방향(상승·하락·보합)이 몇 주 이어졌는지 센다.
+function wkStreak(r, end) {
+  var dir = Math.sign(wkChange(r, end)), n = 0, i = end;
+  for (; i >= 1 && Math.sign(wkChange(r, i)) === dir; i--) n++;
+  return { dir: dir, n: n, before: i }; // before: 흐름이 달랐던 바로 앞 주. 0 이면 받은 자료의 처음까지 이어진 것
+}
+function wkWord(s) { return s.n + '주' + (s.before < 1 ? ' 넘게' : '') + ' 연속 ' + (s.dir > 0 ? '상승' : s.dir < 0 ? '하락' : '변화 없음'); }
+function pct(v) { return '<b class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : '') + v.toFixed(2) + '%</b>'; }
+function wkMine() { return weekly.regions.filter(function (r) { return r.name === data.gu; })[0]; }
+function wkCard() {
+  if (!weekly) return '';
+  var n = weekly.weeks.length - 1, mine = wkMine();
+  return '<button class="wk" id="wkOpen"><span class="rm"><b>서울 아파트값 주간 흐름</b><small>' + ymd(weekly.weeks[n]) + ' 기준 · 한 주 전 대비</small></span>'
+    + '<span class="wv">서울 ' + pct(wkChange(weekly.regions[0], n)) + (mine ? '<br>' + esc(mine.name) + ' ' + pct(wkChange(mine, n)) : '') + '</span><span class="go">›</span></button>';
+}
+function wkChart(a, b) {
+  var n = weekly.weeks.length, from = Math.max(1, n - 52);
+  var W = Math.max(280, panel.clientWidth - 40), H = 190, L = 40, R = 10, T = 14, B = 22;
+  var lines = [a, b].filter(Boolean).map(function (r) { var o = []; for (var i = from; i < n; i++) o.push(wkChange(r, i)); return o; });
+  var all = [].concat.apply([0], lines), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  var step = [0.05, 0.1, 0.2, 0.5, 1].filter(function (s) { return (hi - lo) / s <= 5; })[0] || 2;
+  var k0 = Math.floor(lo / step + 1e-9), k1 = Math.max(Math.ceil(hi / step - 1e-9), k0 + 1);
+  lo = k0 * step; hi = k1 * step;
+  var X = function (i) { return L + (i - from) / (n - 1 - from) * (W - L - R); };
+  var Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+  var out = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="주간 변동률 그래프">';
+  for (var k = k0; k <= k1; k++) {
+    var v = k * step;
+    out += '<line class="grid' + (k === 0 ? ' zero' : '') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v.toFixed(2) + '</text>';
+  }
+  // 석 달마다(1·4·7·10월) 그 달 첫 주 자리에 연·월을 적는다.
+  for (var i = from + 1; i < n; i++) {
+    var m = weekly.weeks[i].slice(5, 7);
+    if (m !== weekly.weeks[i - 1].slice(5, 7) && Number(m) % 3 === 1) out += '<text x="' + X(i) + '" y="' + (H - 6) + '">' + weekly.weeks[i].slice(2, 4) + '.' + m + '</text>';
+  }
+  lines.forEach(function (o, j) {
+    out += '<polyline class="trend' + (j ? ' b' : '') + '" points="' + o.map(function (v, i) { return X(from + i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + '"/>';
+  });
+  return out + '</svg><p class="note">세로는 한 주 전보다 몇 % 달라졌는지입니다. 가운데 진한 줄(0)보다 위면 그 주에 오른 것, 아래면 내린 것입니다. 파란 선은 서울 전체' + (b ? ', 주황 선은 ' + esc(b.name) : '') + '입니다.</p>';
+}
+function renderWeekly() {
+  var n = weekly.weeks.length - 1, seoul = weekly.regions[0], mine = wkMine();
+  var now = wkStreak(seoul, n), prev = now.before >= 1 ? wkStreak(seoul, now.before) : null;
+  var gus = weekly.regions.slice(1).map(function (r) { return { r: r, v: wkChange(r, n), s: wkStreak(r, n) }; })
+    .sort(function (p, q) { return q.v - p.v; });
+  var count = function (d) { return gus.filter(function (g) { return Math.sign(g.v) === d; }).length; };
+  var h = '<div class="dh"><button class="btn" id="back">‹ 목록</button></div>'
+    + '<h2>서울 아파트값 주간 흐름</h2><p class="meta">한국부동산원 조사 · ' + ymd(weekly.weeks[n]) + ' 기준</p>'
+    + '<div class="hero"><div class="k">서울 전체 · 한 주 전보다</div><div class="big">' + pct(wkChange(seoul, n)) + '</div><div class="s">' + wkWord(now) + (prev ? ' · 그 전에는 ' + wkWord(prev) : '') + '</div></div>'
+    + '<div class="tiles">'
+    + (mine ? '<div class="tile"><div class="k">' + esc(mine.name) + '</div><div class="v">' + pct(wkChange(mine, n)) + '</div><div class="s">' + wkWord(wkStreak(mine, n)) + '</div></div>' : '')
+    + '<div class="tile"><div class="k">서울 ' + gus.length + '개 구</div><div class="v">' + count(1) + '곳 상승</div><div class="s">하락 ' + count(-1) + '곳 · 변화 없음 ' + count(0) + '곳</div></div></div>'
+    + '<h3>최근 1년 흐름</h3>' + wkChart(seoul, mine)
+    + '<h3>구별 이번 주</h3><p class="note">한 주 전보다 몇 % 달라졌는지입니다. 많이 오른 구부터 나옵니다.</p>';
+  gus.forEach(function (g) {
+    h += '<div class="item' + (g.r === mine ? ' mine' : '') + '"><div class="im"><b>' + esc(g.r.name) + '</b><small>' + wkWord(g.s) + '</small></div><div class="ip">' + pct(g.v) + '</div></div>';
+  });
+  h += '<p class="note">이 숫자는 한국부동산원이 매주 조사해 만드는 아파트 매매가격지수로 계산했습니다. 단지 하나하나의 실거래가와는 다르게 움직일 수 있습니다. 조사가 없던 주는 건너뛰고 셉니다. 지난 기록만 보여 주며, 앞으로 어떻게 될지는 알려 주지 않습니다.</p>'
+    + '<p class="foot">자료: ' + esc(weekly.source) + ', ' + weekly.fetched + '에 받음</p>';
+  panel.innerHTML = h;
+  document.getElementById('back').onclick = function () { state.weeklyOpen = false; renderPanel(); panel.scrollTop = 0; };
 }
 
 // ── 단지 화면 ─────────────────────────────────────────
@@ -331,7 +418,7 @@ function renderDetail(c) {
 }
 function renderPanel() {
   var c = state.selected && data.complexes.filter(function (x) { return x.id === state.selected; })[0];
-  if (c) renderDetail(c); else renderList();
+  if (c) renderDetail(c); else if (state.weeklyOpen && weekly) renderWeekly(); else renderList();
 }
 
 // ── 지도 ─────────────────────────────────────────────
@@ -361,7 +448,7 @@ function panToPin(id) {
   map.panTo(proj.coordsFromContainerPoint(to));
 }
 function select(id) {
-  state.selected = id; state.dealsShown = 10;
+  state.selected = id; state.dealsShown = 10; state.weeklyOpen = false;
   if (!wide.matches && sheetAt === 0) setSheet(1);
   render();
   panel.scrollTop = 0;
@@ -491,9 +578,10 @@ document.getElementById('starOnly').onclick = function () { state.starOnly = !st
 
 // ── 시작 ─────────────────────────────────────────────
 setSheet(1);
-Promise.all([fetch('data/deals.json').then(function (r) { return r.json(); }), fetch('data/listings.json').then(function (r) { return r.json(); })])
+Promise.all([fetch('data/deals.json').then(function (r) { return r.json(); }), fetch('data/listings.json').then(function (r) { return r.json(); }),
+  fetch('data/weekly.json').then(function (r) { return r.json(); }).catch(function () { return null; })])
   .then(function (res) {
-    data = res[0]; listings = res[1];
+    data = res[0]; listings = res[1]; weekly = res[2];
     stars = store(STAR_KEY) || DEFAULT_STARS.slice();
     geo = store(GEO_KEY) || {};
     setupBudget(); render(); startMap();

@@ -45,7 +45,7 @@ async function fetchRegion(id) {
 
   const weeks = all[0].map(r => r.WRTTIME_DESC); // 서울 전체의 주 목록을 기준으로 삼는다
   const regions = all.map((rows, i) => {
-    const byWeek = new Map(rows.map(r => [r.WRTTIME_DESC, Math.round(r.DTA_VAL * 1000) / 1000]));
+    const byWeek = new Map(rows.map(r => [r.WRTTIME_DESC, Math.round(r.DTA_VAL * 1e5) / 1e5]));
     return { id: REGIONS[i], name: rows[0].CLS_NM, idx: weeks.map(w => byWeek.has(w) ? byWeek.get(w) : null) };
   });
 
