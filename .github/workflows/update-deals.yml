@@ -19,10 +19,15 @@ jobs:
         run: node tools/fetch-deals.js
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 주간 지수 받기
+        run: node tools/fetch-weekly.js
+        continue-on-error: true # 부동산원 쪽이 막혀도 실거래 자료는 올라가게 한다
+        env:
+          REB_KEY: ${{ secrets.REB_KEY }}
       - name: 바뀐 자료 올리기
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/deals.json
+          git add data
           git commit -m "실거래 자동 갱신"
           git push
