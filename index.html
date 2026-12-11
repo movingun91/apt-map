@@ -287,6 +287,8 @@ function renderList() {
 function renderDetail(c) {
   var s = summary(c), a = asks(c), on = isStar(c.id), g = geo[c.id];
   var h = '<div class="dh"><button class="btn" id="back">‹ 목록</button><span class="grow"></span>'
+    // 국토부 이름이 "두산"처럼 짧은 단지가 있어, 동 이름을 붙여 검색해야 그 단지가 위에 나온다
+    + '<a class="btn" href="https://hogangnono.com/search?q=' + encodeURIComponent(c.dong + ' ' + c.name) + '" target="_blank" rel="noopener">매물 보기</a>'
     + (g ? '<a class="btn" href="https://map.kakao.com/link/map/' + encodeURIComponent(c.name.replace(/,/g, ' ')) + ',' + g[0] + ',' + g[1] + '" target="_blank" rel="noopener">카카오맵</a>' : '')
     + '<button class="starBtn' + (on ? ' on' : '') + '" id="starBtn" aria-label="별표">' + (on ? '★' : '☆') + '</button></div>'
     + '<h2>' + esc(c.name) + '</h2><p class="meta">' + esc(c.dong) + (c.year ? ' · ' + c.year + '년 준공' : '') + ' · ' + sizeName() + '</p>';
